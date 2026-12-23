@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Studio Dashboard | Nails Done by Ayegee</title>
+  <meta name="description" content="Private bookings dashboard for Nails Done by Ayegee.">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#F7F2EE">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="/images/nails-done-by-ayegee-logo-sm.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+
+  <!-- ============ Sign in ============ -->
+  <main class="login" id="loginView" hidden>
+    <form class="login-card" id="loginForm" novalidate>
+      <img class="login-logo" src="/images/nails-done-by-ayegee-logo-sm.png" alt="Nails Done by Ayegee logo" width="76" height="76">
+      <p class="eyebrow">Studio dashboard</p>
+      <h1>Welcome back, Ayegee</h1>
+      <p class="login-sub">Sign in to see today's appointments.</p>
+
+      <label class="field-label" for="pw">Password</label>
+      <div class="pw-wrap">
+        <input id="pw" name="password" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" required>
+        <button type="button" class="pw-toggle" id="pwToggle" aria-pressed="false" aria-controls="pw">Show</button>
+      </div>
+      <p class="form-error" id="loginError" role="alert" hidden></p>
+
+      <button class="btn btn-dark" type="submit" id="loginBtn">See my bookings</button>
+      <a class="login-back" href="/">Back to the booking page</a>
+    </form>
+  </main>
+
+  <!-- ============ Dashboard ============ -->
+  <div class="app" id="appView" hidden>
+    <header class="topbar">
+      <a class="brand" href="/admin" aria-label="Dashboard home">
+        <img src="/images/nails-done-by-ayegee-logo-sm.png" alt="" width="36" height="36">
+        <span class="brand-name">Ayegee Studio</span>
+      </a>
+      <div class="topbar-actions">
+        <button class="icon-btn" id="refreshBtn" type="button" aria-label="Refresh bookings">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M20 12a8 8 0 1 1-2.34-5.66M20 4v4h-4"/></svg>
+        </button>
+        <button class="btn btn-ghost btn-sm" id="logoutBtn" type="button">Sign out</button>
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist" aria-label="Views">
+      <button role="tab" class="tab" id="tab-day" aria-controls="dayPanel" aria-selected="true" data-view="day">Day</button>
+      <button role="tab" class="tab" id="tab-pending" aria-controls="pendingPanel" aria-selected="false" data-view="pending">
+        Pending <span class="badge" id="pendingBadge" hidden>0</span>
+      </button>
+      <button role="tab" class="tab" id="tab-search" aria-controls="searchPanel" aria-selected="false" data-view="search">Search</button>
+    </nav>
+
+    <main class="main">
+      <!-- Day -->
+      <section class="panel" id="dayPanel" role="tabpanel" aria-labelledby="tab-day">
+        <div class="daynav">
+          <button class="icon-btn" id="dayPrev" type="button" aria-label="Previous day">
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M15 5l-7 7 7 7"/></svg>
+          </button>
+          <label class="date-pick">
+            <span class="date-pick-eyebrow" id="dayRel">Today</span>
+            <span class="date-pick-label" id="dayLabel"></span>
+            <input type="date" id="dayInput" aria-label="Pick a date">
+          </label>
+          <button class="icon-btn" id="dayNext" type="button" aria-label="Next day">
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M9 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+        <div class="strip" id="strip" aria-label="Next two weeks"></div>
+        <div class="summary" id="daySummary" aria-live="polite"></div>
+        <div class="list" id="dayList"></div>
+      </section>
+
+      <!-- To confirm -->
+      <section class="panel" id="pendingPanel" role="tabpanel" aria-labelledby="tab-pending" hidden>
+        <h2 class="panel-title">Waiting for your deposit check</h2>
+        <p class="panel-sub">Check each GCash ref, then tap <strong>Confirmed</strong>.</p>
+        <div class="list" id="pendingList"></div>
+      </section>
+
+      <!-- Search -->
+      <section class="panel" id="searchPanel" role="tabpanel" aria-labelledby="tab-search" hidden>
+        <h2 class="panel-title">Find a booking</h2>
+        <form class="search" id="searchForm" role="search">
+          <input type="search" id="q" placeholder="Name, phone, booking or GCash ref" autocomplete="off" aria-label="Search bookings">
+          <button class="btn btn-dark btn-sm" type="submit">Search</button>
+        </form>
+        <div class="list" id="searchList"></div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <noscript><p class="noscript">Please turn on JavaScript to use the dashboard.</p></noscript>
+
+  <script src="/js/config.js"></script>
+  <script src="/admin/admin.js"></script>
+</body>
+</html>

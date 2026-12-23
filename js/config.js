@@ -124,10 +124,12 @@ window.BOOKING_CONFIG = {
   },
 
   /* ---------- Where bookings are sent ----------
-     Leave empty to keep bookings in the browser only (testing).
-     Set to a form/webhook URL (Google Apps Script, Formspree,
-     Make, Zapier, your own API) to receive every booking as JSON. */
-  bookingEndpoint: "",
+     The Google Apps Script web app URL (ends in /exec).
+     New bookings are saved to the Google Sheet, and the /admin
+     dashboard reads from the same URL. This URL is safe to be public:
+     it never returns customer data without the admin sign-in.
+     Leave empty to keep bookings in the browser only (testing). */
+  bookingEndpoint: "https://script.google.com/macros/s/AKfycbxJMzQzpQnRx6ZFBgEvHyOrlxgPNDX7nGM4Wk1_029_5qzhTvAVl7SzeeBkStOC0hNQ/exec",
 
   /* ---------- Contact (top bar, footer and after booking) ---------- */
   contact: {

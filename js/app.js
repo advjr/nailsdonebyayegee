@@ -698,12 +698,16 @@
       console.info("[Booking] No bookingEndpoint set in js/config.js. Booking kept in this browser only:", b);
       return;
     }
+    // text/plain keeps this a "simple" request, so Google Apps Script accepts it without a CORS preflight
     const res = await fetch(C.bookingEndpoint, {
       method: "POST",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify(b)
+      body: JSON.stringify({ action: "book", ...b })
     });
-    if (!res.ok && res.type !== "opaque") throw new Error("Booking endpoint returned " + res.status);
+    if (!res.ok) throw new Error("Booking endpoint returned " + res.status);
+    const data = await res.json().catch(() => null);
+    if (!data || !data.ok) throw new Error("Booking not saved: " + ((data && data.error) || "no response"));
+    if (data.reference) b.reference = data.reference;   // the Sheet's reference is the one Ayegee will see
   }
 
   /* ---------- Done ---------- */
