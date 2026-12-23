@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Book Your Nail Appointment | Nails Done by Ayegee</title>
+  <meta name="description" content="Book gel manicures, soft gel extensions and custom nail art with Ayegee. Pick your date, lock your slot and pay your reservation in minutes.">
+  <link rel="canonical" href="https://example.com/">
+  <meta name="theme-color" content="#F7F2EE">
+
+  <meta property="og:title" content="Book Your Nail Appointment with Ayegee">
+  <meta property="og:description" content="Gel, extensions and custom nail art. Pick a date, lock your slot, and come in ready to be pampered.">
+  <meta property="og:image" content="https://example.com/images/og-share.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="1200">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://example.com/">
+
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="images/nails-done-by-ayegee-logo-sm.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "NailSalon",
+    "name": "Nails Done by Ayegee",
+    "image": "https://example.com/images/og-share.jpg",
+    "url": "https://example.com/",
+    "priceRange": "₱₱",
+    "telephone": "+63 956 805 5398",
+    "sameAs": ["https://www.facebook.com/profile.php?id=61595328487731"]
+  }
+  </script>
+</head>
+<body>
+
+  <a class="skip-link" href="#card">Skip to booking</a>
+
+  <!-- ============ TOP BAR ============ -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#top" class="brand" aria-label="Nails Done by Ayegee">
+        <img src="images/nails-done-by-ayegee-logo-sm.png" alt="Nails Done by Ayegee logo" width="40" height="40">
+        <span class="brand-name">Nails Done <i>by Ayegee</i></span>
+      </a>
+      <nav class="topnav" aria-label="Main">
+        <a href="#card">Book</a>
+        <button type="button" id="navPolicy">Policy</button>
+      </nav>
+      <a href="#card" class="btn btn-dark btn-xs dot">Reserve</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- ============ TITLE BAND ============ -->
+    <section class="titleband" id="titleband" aria-labelledby="pageTitle">
+      <p class="eyebrow rise"><span class="eyebrow-line" aria-hidden="true"></span>Reserve</p>
+      <h1 id="pageTitle" class="rise">Reserve your nail appointment</h1>
+    </section>
+
+    <!-- ============ STAGE ============ -->
+    <section class="stage" id="stage" aria-label="Booking">
+      <div class="stage-bg" id="stageBg" aria-hidden="true"></div>
+      <div class="stage-inner" id="stageInner">
+        <div class="card rise" id="card" tabindex="-1">
+          <h2 class="sr-only">Booking form</h2>
+
+          <!-- Steps -->
+          <ol class="tabs" id="tabs">
+            <li><button type="button" class="tab is-active" data-tab="1" aria-current="step">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l1.6 4.9 4.9 1.6-4.9 1.6L8 14.5l-1.6-4.9L1.5 8l4.9-1.6z"/></svg>
+              <span>Your set</span></button></li>
+            <li><button type="button" class="tab" data-tab="2" disabled>
+              <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="5.5" r="2.8"/><path d="M2.5 14.5c.6-3 2.8-4.6 5.5-4.6s4.9 1.6 5.5 4.6"/></svg>
+              <span>Your details</span></button></li>
+            <li><button type="button" class="tab" data-tab="3" disabled>
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.5h6l3 3v10H4z"/><path d="M6.5 8h4M6.5 11h4"/></svg>
+              <span>Policy</span></button></li>
+            <li><button type="button" class="tab" data-tab="4" disabled>
+              <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="1.5" width="5" height="5"/><rect x="9.5" y="1.5" width="5" height="5"/><rect x="1.5" y="9.5" width="5" height="5"/><path d="M9.5 9.5h2v2h-2zM12.5 12.5h2v2h-2z"/></svg>
+              <span>Payment</span></button></li>
+          </ol>
+
+          <form id="bookingForm" novalidate>
+            <!-- STEP 1 -->
+            <div class="panel" data-panel="1">
+              <div class="cols">
+                <div class="area area-service">
+                  <h3>Choose your set</h3>
+                  <div class="person-tabs" id="personTabs" role="tablist" aria-label="Whose order"></div>
+                  <div class="cat-tabs" id="catTabs" role="tablist" aria-label="Service type"></div>
+                  <div class="service-list" id="serviceList" role="radiogroup" aria-label="Choose a service"></div>
+                  <div class="addons" id="addons">
+                    <button type="button" class="addons-toggle" id="addonsToggle" aria-expanded="false" aria-controls="addonsBody">
+                      <span class="addons-title">Add-ons <small>Optional · design, length, removal</small></span>
+                      <span class="addons-count" id="addonsCount" hidden>0</span>
+                      <span class="addons-plus" aria-hidden="true"></span>
+                    </button>
+                    <div class="addons-body" id="addonsBody" hidden></div>
+                  </div>
+                  <p class="hint" id="priceNote"></p>
+                </div>
+
+                <div class="area area-date">
+                  <h3>Select your date</h3>
+                  <div class="cal">
+                    <div class="cal-head">
+                      <p class="cal-title" id="calTitle" aria-live="polite"></p>
+                      <div class="cal-navs">
+                        <button type="button" class="cal-nav" id="calPrev" aria-label="Previous month">‹</button>
+                        <button type="button" class="cal-nav" id="calNext" aria-label="Next month">›</button>
+                      </div>
+                    </div>
+                    <div class="cal-week" aria-hidden="true"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+                    <div class="cal-grid" id="calGrid"></div>
+                  </div>
+                  <p class="hint">Faded dates are closed or fully booked.</p>
+                </div>
+
+                <div class="area area-time">
+                  <h4 id="timeLabel">Preferred time <span aria-hidden="true">*</span></h4>
+                  <label class="time-field" for="prefTime">
+                    <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="M10 5.5V10l3 2"/></svg>
+                    <input type="time" id="prefTime" step="900" aria-labelledby="timeLabel" required>
+                  </label>
+                  <p class="chips-label" id="chipsLabel">Suggested times</p>
+                  <div class="time-chips" id="timeChips" role="group" aria-labelledby="chipsLabel"></div>
+                  <p class="hint" id="timeHint">Tap a suggestion or choose any time that suits you. We'll confirm it when we message you.</p>
+                </div>
+
+                <div class="area area-guests">
+                  <h4>Guests</h4>
+                  <div class="guest-box">
+                    <div>
+                      <p class="guest-label" id="guestLabel">People</p>
+                      <p class="guest-sub">Each person picks their own set · up to <span id="maxGuests">4</span></p>
+                    </div>
+                    <div class="stepper" id="stepper" role="group" aria-labelledby="guestLabel">
+                      <button type="button" data-step="-1" aria-label="Fewer people">−</button>
+                      <output id="guestsOut" aria-live="polite">1</output>
+                      <button type="button" data-step="1" aria-label="More people">+</button>
+                    </div>
+                  </div>
+                  <p class="hint">Groups are scheduled back-to-back from your start time.</p>
+
+                  <div class="order-sum" id="orderSum" aria-live="polite"></div>
+
+                  <div class="pick-row">
+                    <span data-sum="date">Select a date</span>
+                    <span class="pick-arrow" aria-hidden="true">→</span>
+                    <span data-sum="time">Select a time</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- STEP 2 -->
+            <div class="panel" data-panel="2" hidden>
+              <div class="cols cols-2">
+                <div class="area">
+                  <h3>Your details</h3>
+                  <div class="fields">
+                    <label class="field">
+                      <span>Full name *</span>
+                      <input type="text" id="fName" autocomplete="name" placeholder="Juan Dela Cruz" required>
+                    </label>
+                    <label class="field">
+                      <span>Mobile number *</span>
+                      <input type="tel" id="fPhone" autocomplete="tel" inputmode="tel" placeholder="09XX XXX XXXX" required>
+                    </label>
+                    <label class="field">
+                      <span>Design notes <small>(optional)</small></span>
+                      <textarea id="fNotes" rows="3" placeholder="Shape, length, colours or a link to your peg"></textarea>
+                    </label>
+                  </div>
+                </div>
+                <div class="area">
+                  <h3>Your booking</h3>
+                  <dl class="review" id="reviewList"></dl>
+                  <p class="hint" id="reviewNote"></p>
+                  <button type="button" class="link-btn" data-goto="1">Change set, date or time</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card footer -->
+            <div class="card-foot">
+              <p class="foot-note" id="footNote">Nothing is charged until you scan the payment QR.</p>
+              <p class="form-error" id="formError" role="alert" hidden></p>
+              <div class="foot-actions">
+                <button type="button" class="btn btn-ghost" id="backBtn" hidden>Back</button>
+                <button type="submit" class="btn btn-dark dot" id="nextBtn">Continue</button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="mini-foot">
+    <div class="foot-contact">
+      <a href="#" id="footFacebook" target="_blank" rel="noopener" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 21v-7.5h2.5l.4-3h-2.9V8.6c0-.9.3-1.5 1.5-1.5h1.5V4.4c-.3 0-1.2-.1-2.2-.1-2.2 0-3.7 1.3-3.7 3.8v2.4H8v3h2.6V21"/></svg>
+        <span>Nails Done by Ayegee</span>
+      </a>
+      <a href="#" id="footPhone" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 3.5h3l1.4 4-2 1.3a11 11 0 0 0 6.2 6.2l1.3-2 4 1.4v3a1.8 1.8 0 0 1-2 1.8A16.5 16.5 0 0 1 4.8 5.5a1.8 1.8 0 0 1 1.8-2z"/></svg>
+        <span id="footPhoneText"></span>
+      </a>
+      <a href="#" id="footWhatsapp" target="_blank" rel="noopener" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.2-4.2A8.3 8.3 0 1 1 8.4 19z"/><path d="M9 8.6c.2-.5.5-.6.8-.6h.5l.9 2-.6.8c.5 1 1.3 1.8 2.4 2.4l.8-.6 2 .9v.5c0 .3-.1.6-.6.8-1.6.7-6.9-3.5-6.2-6.2z"/></svg>
+        <span id="footWhatsappText"></span>
+      </a>
+    </div>
+    <p>© <span id="year"></span> Nails Done by Ayegee</p>
+  </footer>
+
+  <!-- ============ MODAL: POLICY ============ -->
+  <div class="modal" id="policyModal" role="dialog" aria-modal="true" aria-labelledby="policyTitle" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-card">
+      <span class="modal-grip" aria-hidden="true"></span>
+      <p class="eyebrow" id="policyEyebrow">Step 3 of 4 · Policy</p>
+      <h2 class="modal-title" id="policyTitle">Before you confirm</h2>
+      <p class="modal-intro" id="policyIntro"></p>
+      <ol class="policy-list" id="policyList"></ol>
+      <p class="policy-outro" id="policyOutro"></p>
+      <p class="policy-signoff" id="policySignoff"></p>
+      <label class="agree" id="agreeRow">
+        <input type="checkbox" id="policyAgree">
+        <span id="policyAgreeLabel">I have read and agree to the booking policy</span>
+      </label>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" data-close id="policyBack">Go Back</button>
+        <button type="button" class="btn btn-dark dot" id="policyContinue" disabled>Agree &amp; Continue</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ MODAL: QR PAYMENT ============ -->
+  <div class="modal" id="qrModal" role="dialog" aria-modal="true" aria-labelledby="qrTitle" hidden>
+    <div class="modal-backdrop"></div>
+    <div class="modal-card qr-card">
+      <span class="modal-grip" aria-hidden="true"></span>
+      <p class="eyebrow">Step 4 of 4 · Payment</p>
+      <h2 class="modal-title" id="qrTitle">Scan to pay your reservation</h2>
+
+      <div class="timer" id="qrTimer" role="timer">
+        <svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="19" class="t-track"/><circle cx="22" cy="22" r="19" class="t-bar" id="timerBar"/></svg>
+        <div>
+          <strong id="timerText">5:00</strong>
+          <span id="timerLabel">QR closes in</span>
+        </div>
+      </div>
+
+      <div class="qr-wrap" id="qrWrap">
+        <img id="qrImg" src="images/payment-qr.png" alt="Payment QR code" width="800" height="800">
+        <div class="qr-expired" id="qrExpired" hidden>
+          <strong>Time's up</strong>
+          <span>This QR has closed. Go back and confirm again to get a fresh one.</span>
+        </div>
+      </div>
+
+      <div class="pay-meta">
+        <div><span>Deposit</span><strong id="payAmount">₱0</strong><p class="pay-note" id="payNote"></p></div>
+        <div><span id="payMethod">GCash</span><p class="pay-acct" id="payAccount"></p></div>
+      </div>
+
+      <label class="field">
+        <span>Reference number <small>(optional, speeds up checking)</small></span>
+        <input type="text" id="payRef" inputmode="numeric" autocomplete="off" placeholder="e.g. 1234 567 890123">
+      </label>
+
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="qrBack">Go Back</button>
+        <button type="button" class="btn btn-dark dot" id="qrConfirm">Confirm Payment</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ MODAL: SUCCESS ============ -->
+  <div class="modal" id="doneModal" role="dialog" aria-modal="true" aria-labelledby="doneTitle" hidden>
+    <div class="modal-backdrop"></div>
+    <div class="modal-card done-card">
+      <span class="modal-grip" aria-hidden="true"></span>
+      <div class="done-badge" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+      </div>
+      <h2 class="modal-title" id="doneTitle">You're booked, gorgeous</h2>
+      <p class="modal-intro">We'll verify your payment and message you to confirm. Screenshot this with your receipt.</p>
+      <p class="done-contact" id="doneContact" hidden></p>
+      <div class="ref-box">
+        <span>Booking reference</span>
+        <strong id="doneRef">ND-000000</strong>
+      </div>
+      <div class="fast-confirm" id="fastConfirm" hidden>
+        <p class="fast-title">Want a faster confirmation?</p>
+        <ol>
+          <li>Tap <strong>Copy Details</strong> below.</li>
+          <li>Tap <strong>Message on Facebook</strong>, then tap <strong>Message</strong> on our page.</li>
+          <li>Paste and send. No need to type anything else, your booking details are all there.</li>
+        </ol>
+      </div>
+      <dl class="review" id="doneSummary"></dl>
+      <div class="modal-actions done-actions">
+        <button type="button" class="btn btn-ghost" id="copyBtn">Copy Details</button>
+        <a class="btn btn-ghost" id="msgBtn" href="#" target="_blank" rel="noopener" hidden>Message on Facebook</a>
+        <button type="button" class="btn btn-dark dot" id="doneBtn">Done</button>
+      </div>
+      <a class="imprint" href="https://www.antheonph.com/" target="_blank" rel="noopener">
+        <span>Built by</span>
+        <img src="images/antheonph-logo.png" alt="AntheonPH logo" width="22" height="22" loading="lazy">
+        <strong>AntheonPH</strong>
+      </a>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
