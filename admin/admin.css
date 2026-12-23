@@ -337,6 +337,11 @@ h1, h2, h3 {
   .skeleton { animation: shimmer 1.4s linear infinite; }
   .toast { animation: toastIn .3s var(--ease); }
 }
+/* Background refreshes and single-card updates: no entrance animation */
+.calm .bk, .calm .empty, .calm .group-date, .bk.no-anim { animation: none !important; }
+.bk.is-saving .pill::after { content: " \00B7  saving"; }
+.bk.is-saving .st[aria-pressed="true"] { opacity: .8; }
+
 @media (prefers-reduced-motion: reduce) {
   .icon-btn.is-spinning svg { animation: none; }
 }

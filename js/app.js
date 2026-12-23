@@ -428,7 +428,7 @@
     $$(".panel").forEach((p) => (p.hidden = Number(p.dataset.panel) !== n));
     $("#backBtn").hidden = n === 1;
     $(".foot-actions").classList.toggle("two", n !== 1);
-    $("#nextBtn").textContent = n === 1 ? "Continue" : "Confirm Booking";
+    $("#nextBtn").textContent = n === 1 ? "Continue" : "Continue to Payment";
     $("#footNote").textContent = n === 1
       ? "Nothing is charged until you scan the payment QR."
       : "Next: a quick look at our policy, then your payment QR.";
@@ -591,6 +591,8 @@
   }
 
   function openQR() {
+    // Amount in the title, so it's seen before the QR on every screen size
+    $("#qrTitle").textContent = `Scan to pay your ${money(reservationFee())} deposit`;
     $("#payAmount").textContent = money(reservationFee());
     $("#payNote").textContent = `${PCT}% of ${money(orderTotal())} total. ${money(balanceDue())} balance after service.`;
     $("#payRef").value = "";

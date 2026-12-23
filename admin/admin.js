@@ -191,7 +191,7 @@
       state.items[view] = data.bookings || [];
       setBadge(data.pendingCount || 0);
       if (opts.quiet && hasUnsavedNote()) return;   // don't wipe a note she's still typing
-      render();
+      render({ quiet: opts.quiet });
     } catch (e) {
       if (seq !== loadSeq || e.code === "unauthorized") return;
       listEl(view).innerHTML = emptyHTML("Couldn't load bookings", errText(e));
@@ -216,7 +216,14 @@
   $("#refreshBtn").addEventListener("click", () => load());
 
   /* ---------- Render ---------- */
-  function render() {
+  // quiet: a background refresh. Keep her scroll position and skip the entrance animation.
+  function render(opts = {}) {
+    const y = window.scrollY;
+    $(".main").classList.toggle("calm", !!opts.quiet);
+    renderView();
+    if (opts.quiet) window.scrollTo(0, y);
+  }
+  function renderView() {
     if (state.view === "day") renderDay();
     if (state.view === "pending") renderGrouped(state.items.pending, "#pendingList",
       ["All caught up", "No bookings are waiting for a deposit check."]);
@@ -246,12 +253,24 @@
     }
     const strip = $("#strip");
     strip.innerHTML = html;
+    // Scroll the strip sideways to the chosen day. (Never scrollIntoView: that also scrolls the page.)
     const sel = $('.day-chip[aria-pressed="true"]', strip);
-    if (sel) sel.scrollIntoView({ block: "nearest", inline: "nearest" });
+    if (sel) {
+      const s = strip.getBoundingClientRect(), c = sel.getBoundingClientRect();
+      if (c.left < s.left || c.right > s.right) strip.scrollLeft += c.left - s.left - 8;
+    }
   }
 
   function renderDay() {
     renderDayHeader();
+    renderDaySummary();
+    const items = state.items.day;
+    $("#dayList").innerHTML = items.length
+      ? items.map((b, i) => cardHTML(b, i, false)).join("")
+      : emptyHTML("No bookings this day", "Enjoy the free time, or use the arrows to check another day.");
+  }
+
+  function renderDaySummary() {
     const items = state.items.day;
     const live = items.filter((b) => b.status !== "Cancelled" && b.status !== "No-show");
     const total = live.reduce((t, b) => t + b.total, 0);
@@ -263,9 +282,6 @@
          <span><strong>${money(balance)}</strong>to collect</span>
          <span><strong>${money(deposits)}</strong>deposits</span>`
       : "";
-    $("#dayList").innerHTML = items.length
-      ? items.map((b, i) => cardHTML(b, i, false)).join("")
-      : emptyHTML("No bookings this day", "Enjoy the free time, or use the arrows to check another day.");
   }
 
   function renderGrouped(items, sel, empty) {
@@ -333,6 +349,32 @@
     if (updated.status !== "Pending") state.items.pending = state.items.pending.filter((x) => x.reference !== updated.reference);
   }
 
+  // Redraw one card in place, so the page never jumps. Keeps an unsaved note and focus.
+  function patchCard(card, b, opts = {}) {
+    if (!card.isConnected) card = $(`.bk[data-ref="${CSS.escape(b.reference)}"]`) || card;
+    const tmp = document.createElement("div");
+    tmp.innerHTML = cardHTML(b, 0, state.view !== "day");
+    const next = tmp.firstElementChild;
+    next.classList.add("no-anim");
+    if (opts.note !== undefined) {
+      $("textarea", next).value = opts.note;
+      if (opts.note) $(".bk-admin", next).open = true;
+    }
+    if ($(".bk-admin", card) && $(".bk-admin", card).open) $(".bk-admin", next).open = true;
+    card.replaceWith(next);
+    if (opts.focus) { const f = $(opts.focus, next); if (f) f.focus({ preventScroll: true }); }
+    if (state.view === "day") {
+      const i = state.items.day.findIndex((x) => x.reference === b.reference);
+      if (i > -1) state.items.day[i] = b;
+      renderDaySummary();
+    }
+    return next;
+  }
+  function setSaving(card, on) {
+    card.classList.toggle("is-saving", on);
+    $$(".st", card).forEach((x) => (x.disabled = on));
+  }
+
   document.addEventListener("click", async (e) => {
     const chip = e.target.closest(".day-chip");
     if (chip) { goToDate(chip.dataset.date); return; }
@@ -347,16 +389,21 @@
       const status = st.dataset.status;
       if ((status === "Cancelled" || status === "No-show") &&
           !confirm(`Mark ${b.name}'s booking (${b.reference}) as ${status}?`)) return;
-      $$(".st", card).forEach((x) => (x.disabled = true));
+      // Show the new status straight away; the Sheet catches up in the background
+      const before = { ...b };
+      const note = $("textarea", card).value;
+      let live = patchCard(card, { ...b, status }, { note, focus: `.st[data-status="${status}"]` });
+      setSaving(live, true);
       try {
         const data = await authed({ action: "update", reference: ref, status });
         replaceItem(data.booking);
-        render();
+        live = patchCard(live, data.booking, { note: $("textarea", live).value, focus: `.st[data-status="${status}"]` });
         toast(`${b.name}: ${status}`);
-        load({ quiet: true });   // refresh counts and the "To confirm" badge
+        load({ quiet: true });   // refresh day counts and the Pending badge
       } catch (ex) {
-        if (ex.code !== "unauthorized") toast(errText(ex));
-        $$(".st", card).forEach((x) => (x.disabled = false));
+        if (ex.code === "unauthorized") return;
+        patchCard(live, before, { note: $("textarea", live).value });
+        toast(errText(ex) + " The status was not changed.");
       }
       return;
     }
@@ -368,7 +415,7 @@
       try {
         const data = await authed({ action: "update", reference: ref, adminNotes: note });
         replaceItem(data.booking);
-        render();
+        patchCard(card, data.booking, { focus: "[data-save-note]" });
         toast("Note saved.");
       } catch (ex) {
         if (ex.code !== "unauthorized") toast(errText(ex));
