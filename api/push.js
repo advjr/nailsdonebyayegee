@@ -10,8 +10,10 @@
      VAPID_PRIVATE_KEY  private half of the push key pair
      PUSH_SECRET        shared secret, same value as the Apps Script property
    The public key below is public by design (browsers need it to subscribe). */
-const webpush = require("web-push");
 const crypto = require("crypto");
+// web-push v4 is published as an ES module only, so it's loaded with import(), not require()
+let webpushModule;
+const loadWebPush = () => (webpushModule ||= import("web-push"));
 
 const VAPID_PUBLIC_KEY = "BITy6tiivrijumzRm3B6wNuzLAKMdGIwWMZJpDHqDwg8R9K0OmYMphoQg_bQe5gObwPhyzQp8DnmtEcIK0L1Xt4";
 const VAPID_SUBJECT = "https://nailsdonebyayegee.vercel.app";
@@ -44,6 +46,7 @@ module.exports = async (req, res) => {
     tag: clip(n.tag || "booking", 60)
   });
 
+  const webpush = await loadWebPush();
   webpush.setVapidDetails(VAPID_SUBJECT, VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY);
 
   const results = await Promise.all(subs.map(async (sub) => {

@@ -37,6 +37,16 @@ The **Install app** button uses one-tap install on Chrome, Edge and Android, and
 Installed, it opens in its own window. App shortcuts: Today, and Pending (`/admin?view=pending`).
 The service worker never caches booking data; it only keeps the dashboard files so the app opens quickly.
 
+### Booking alerts (push notifications)
+Every new booking sends a notification to each device where Ayegee tapped the bell and allowed notifications.
+- Flow: booking saved by Apps Script, which calls `api/push.js` (Vercel function), which sends an encrypted Web Push to each device in the Sheet's **Devices** tab.
+- iPhone/iPad: alerts only work in the installed home-screen app (iOS 16.4+). Android and computers work in the browser or the installed app.
+- Tapping an alert opens that booking's day in the dashboard. A failed alert never stops a booking from saving.
+- Keys: the public key is in `js/config.js` (`pushPublicKey`) and `api/push.js`. The private key and `PUSH_SECRET` are in the git-ignored `.env.push.local`.
+  - Vercel > Settings > Environment Variables: `VAPID_PRIVATE_KEY`, `PUSH_SECRET`
+  - Apps Script > Script Properties: `PUSH_SECRET` (same value)
+- To stop alerts on a device: bell > Turn off, or delete its row in the Devices tab.
+
 ### Admin password
 The password is **not** in this repo or on the website. It is stored in the Apps Script project:
 Sheet > Extensions > Apps Script > Project Settings > Script Properties > `ADMIN_PASSWORD`.

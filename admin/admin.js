@@ -686,7 +686,10 @@
       toast("Booking alerts are on. Sending a test alert...");
       await sendTest(true);
     } catch (e) {
-      if (e.code !== "unauthorized") toast(e.code ? errText(e) : "Couldn't turn on alerts on this device. Try again.");
+      // Our server errors have a text code; browser errors (DOMException) have a number
+      if (e.code === "unauthorized") return;
+      toast(typeof e.code === "string" ? errText(e)
+        : "This browser couldn't set up alerts. Private or incognito windows can't receive them. Try the installed app.");
     } finally {
       if (btn) btn.disabled = false;
       renderAlerts();
