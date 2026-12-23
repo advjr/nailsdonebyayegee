@@ -31,6 +31,12 @@ One-page booking link. Static site, no build step. Open `index.htm` in a browser
 - Ayegee's dashboard is at `/admin` (`admin/index.htm`): see bookings by day, the ones waiting for a deposit check, search, change status (Pending, Confirmed, Done, Cancelled, No-show) and keep private notes. Changes write straight to the Sheet.
 - `bookingEndpoint` in `js/config.js` must be the Apps Script web app URL (ends in `/exec`). Until it is set, bookings are only stored in the client's own browser, so **you will not receive them**.
 
+### Install the dashboard as an app
+`/admin` is an installable web app (`admin/manifest.webmanifest`, `admin/sw.js`, icons `images/admin-app-icon-*.png`).
+The **Install app** button uses one-tap install on Chrome, Edge and Android, and shows device steps on iPhone/iPad (Add to Home Screen), Mac Safari (Add to Dock), Samsung Internet and Firefox.
+Installed, it opens in its own window. App shortcuts: Today, and Pending (`/admin?view=pending`).
+The service worker never caches booking data; it only keeps the dashboard files so the app opens quickly.
+
 ### Admin password
 The password is **not** in this repo or on the website. It is stored in the Apps Script project:
 Sheet > Extensions > Apps Script > Project Settings > Script Properties > `ADMIN_PASSWORD`.

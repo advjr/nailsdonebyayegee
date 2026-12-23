@@ -1,0 +1,32 @@
+{
+  "id": "/admin",
+  "name": "Ayegee Studio · Bookings",
+  "short_name": "Ayegee Studio",
+  "description": "Ayegee's private bookings dashboard: today's appointments, deposits to check and booking status.",
+  "start_url": "/admin",
+  "scope": "/admin",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#F7F2EE",
+  "theme_color": "#F7F2EE",
+  "categories": ["business", "productivity"],
+  "icons": [
+    { "src": "/images/admin-app-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/images/admin-app-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/images/admin-app-icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    {
+      "name": "Today's bookings",
+      "short_name": "Today",
+      "url": "/admin?view=day",
+      "icons": [{ "src": "/images/admin-app-icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Deposits to check",
+      "short_name": "Pending",
+      "url": "/admin?view=pending",
+      "icons": [{ "src": "/images/admin-app-icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}

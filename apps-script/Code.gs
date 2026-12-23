@@ -22,8 +22,15 @@
    - After 5 wrong passwords, sign-in is locked for 15 minutes.
    - Customer data is only returned to a signed-in dashboard.
 
+   Booking notifications
+   - Each device that turns on alerts in /admin is saved in the "Devices" tab.
+   - After a booking is saved, this script asks the site's /api/push
+     function to send the alert. It proves itself with the PUSH_SECRET
+     Script Property (same value as in Vercel). A booking is never lost
+     if the alert fails.
+
    First time: run setup() once from the editor (it builds the
-   Bookings tab and creates TOKEN_SECRET).
+   Bookings and Devices tabs and creates TOKEN_SECRET).
    ========================================================= */
 
 const TZ = 'Asia/Manila';
@@ -40,6 +47,11 @@ const SESSION_DAYS = 30;
 const MAX_FAILED_LOGINS = 5;
 const LOCK_MINUTES = 15;
 const MAX_BOOKINGS_PER_10_MIN = 30;
+
+const DEVICES_SHEET = 'Devices';
+const DEVICE_HEADERS = ['Device', 'Added At', 'Last Alert', 'Endpoint', 'Subscription'];
+const MAX_DEVICES = 10;
+const PUSH_URL = 'https://nailsdonebyayegee.vercel.app/api/push';
 
 /* ---------------- One-time setup (run from the editor) ---------------- */
 function setup() {
@@ -66,12 +78,17 @@ function setup() {
   sh.getRange(2, HEADERS.indexOf('Status') + 1, rows, 1).setDataValidation(statusRule_());
   sh.getRange(2, HEADERS.indexOf('Services') + 1, rows, 2).setWrap(true);
 
+  devicesSheet_();
+
   const props = PropertiesService.getScriptProperties();
   if (!props.getProperty('TOKEN_SECRET')) {
     props.setProperty('TOKEN_SECRET', Utilities.getUuid() + Utilities.getUuid());
   }
   if (!props.getProperty('ADMIN_PASSWORD')) {
     Logger.log('WARNING: add ADMIN_PASSWORD in Project Settings > Script Properties, or nobody can sign in.');
+  }
+  if (!props.getProperty('PUSH_SECRET')) {
+    Logger.log('Note: add PUSH_SECRET in Script Properties to turn on booking notifications.');
   }
   Logger.log('Setup complete. Tab "' + SHEET_NAME + '" is ready.');
 }
@@ -95,6 +112,9 @@ function doPost(e) {
       case 'login':  return json_(login_(body));
       case 'list':   requireAuth_(body); return json_(listBookings_(body));
       case 'update': requireAuth_(body); return json_(updateBooking_(body));
+      case 'subscribe':   requireAuth_(body); return json_(subscribe_(body));
+      case 'unsubscribe': requireAuth_(body); return json_(unsubscribe_(body));
+      case 'testPush':    requireAuth_(body); return json_(testPush_(body));
       default:       return json_({ ok: false, error: 'unknown_action' });
     }
   } catch (err) {
@@ -131,6 +151,7 @@ function addBooking_(b) {
     return list ? tag(i) + list : '';
   }).filter(Boolean).join('\n');
 
+  let saved = null;
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
@@ -180,10 +201,174 @@ function addBooking_(b) {
     range.setNumberFormats([formats]);
     range.setValues([out]);
     sh.getRange(rowNum, c['Status']).setDataValidation(statusRule_());
-    return { ok: true, reference: ref };
+    saved = values;
   } finally {
     lock.releaseLock();
   }
+
+  // Booking is safely saved. Now alert Ayegee's devices (never fails the booking).
+  try {
+    notifyNewBooking_(saved, people);
+  } catch (err) {
+    console.error('Booking alert failed: ' + err);
+  }
+  return { ok: true, reference: saved['Reference'] };
+}
+
+/* ---------------- Booking notifications ---------------- */
+function notifyNewBooking_(v, people) {
+  const services = people.map((p) => str_(p && p.service, 80)).filter(Boolean);
+  const when = niceDate_(v['Appointment Date']) + ', ' + niceTime_(v['Time']);
+  const deposit = '\u20B1' + String(Number(v['Deposit'] || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  const parts = [
+    String(v['Name']).trim(),
+    (people.length > 1 ? people.length + ' guests: ' : '') + services.join(', '),
+    deposit + ' deposit' + (v['Payment Ref'] ? ' (ref ' + v['Payment Ref'] + ')' : ' (no ref)')
+  ];
+  sendPush_(null, {
+    title: 'New booking · ' + when,
+    body: parts.join(' · '),
+    url: '/admin?date=' + v['Appointment Date'],
+    tag: v['Reference']
+  });
+}
+
+// Sends to every saved device, or only to `onlyEndpoint`. Removes devices that no longer exist.
+function sendPush_(onlyEndpoint, notification) {
+  const secret = PropertiesService.getScriptProperties().getProperty('PUSH_SECRET');
+  if (!secret) return { sent: 0, devices: 0, error: 'not_configured' };
+  const sh = devicesSheet_();
+  const c = devCols_(sh);
+  const rows = sh.getLastRow() > 1 ? sh.getRange(2, 1, sh.getLastRow() - 1, sh.getLastColumn()).getValues() : [];
+  const devices = rows.map((r, i) => ({ row: i + 2, endpoint: String(r[c['Endpoint'] - 1]), sub: r[c['Subscription'] - 1] }))
+    .filter((d) => d.endpoint && (!onlyEndpoint || d.endpoint === onlyEndpoint));
+  if (!devices.length) return { sent: 0, devices: 0 };
+
+  const subs = [];
+  devices.forEach((d) => { try { subs.push(JSON.parse(d.sub)); } catch (e) { /* skip a damaged row */ } });
+  const res = UrlFetchApp.fetch(PUSH_URL, {
+    method: 'post',
+    contentType: 'application/json',
+    payload: JSON.stringify({ secret: secret, subscriptions: subs, notification: notification }),
+    muteHttpExceptions: true
+  });
+  let out = {};
+  try { out = JSON.parse(res.getContentText()); } catch (e) { out = {}; }
+  if (res.getResponseCode() !== 200 || !out.ok) {
+    console.error('Push sender replied ' + res.getResponseCode() + ': ' + res.getContentText().slice(0, 200));
+    return { sent: 0, devices: devices.length, error: out.error || 'push_failed' };
+  }
+
+  // Note the time on devices that got it; delete the ones that are gone (newest row first)
+  const now = now_();
+  const gone = {};
+  (out.results || []).forEach((r) => {
+    const d = devices.find((x) => x.endpoint === r.endpoint);
+    if (!d) return;
+    if (r.ok) sh.getRange(d.row, c['Last Alert']).setValue(now);
+    if (r.gone) gone[d.row] = true;
+  });
+  Object.keys(gone).map(Number).sort((a, b) => b - a).forEach((row) => sh.deleteRow(row));
+  return { sent: out.sent || 0, devices: devices.length };
+}
+
+function subscribe_(b) {
+  const sub = b.subscription || {};
+  const endpoint = str_(sub.endpoint, 1000);
+  if (!/^https:\/\//.test(endpoint) || !sub.keys || !sub.keys.p256dh || !sub.keys.auth) fail_('invalid_subscription');
+  const clean = JSON.stringify({ endpoint: endpoint, keys: { p256dh: str_(sub.keys.p256dh, 200), auth: str_(sub.keys.auth, 100) } });
+  const label = str_(b.device, 60) || 'Device';
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const sh = devicesSheet_();
+    const c = devCols_(sh);
+    const row = findDevice_(sh, c, endpoint);
+    if (row) {
+      sh.getRange(row, c['Subscription']).setValue(clean);
+      sh.getRange(row, c['Device']).setValue(safe_(label));
+    } else {
+      if (sh.getLastRow() - 1 >= MAX_DEVICES) sh.deleteRow(2);   // keep the list short: drop the oldest
+      const values = {};
+      values['Device'] = safe_(label);
+      values['Added At'] = now_();
+      values['Last Alert'] = '';
+      values['Endpoint'] = endpoint;
+      values['Subscription'] = clean;
+      const header = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0];
+      const r = sh.getLastRow() + 1;
+      sh.getRange(r, 1, 1, header.length).setNumberFormat('@').setValues([header.map((h) => values[h] || '')]);
+    }
+  } finally {
+    lock.releaseLock();
+  }
+  return { ok: true };
+}
+
+function unsubscribe_(b) {
+  const endpoint = str_(b.endpoint, 1000);
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const sh = devicesSheet_();
+    const row = endpoint ? findDevice_(sh, devCols_(sh), endpoint) : 0;
+    if (row) sh.deleteRow(row);
+  } finally {
+    lock.releaseLock();
+  }
+  return { ok: true };
+}
+
+function testPush_(b) {
+  const endpoint = str_(b.endpoint, 1000);
+  if (!endpoint) fail_('invalid_subscription');
+  const r = sendPush_(endpoint, {
+    title: 'Booking alerts are on',
+    body: "This is how you'll hear about each new booking.",
+    url: '/admin',
+    tag: 'test'
+  });
+  if (r.error === 'not_configured') fail_('push_not_configured');
+  if (!r.devices) fail_('device_not_found');
+  if (!r.sent) fail_('push_failed');
+  return { ok: true };
+}
+
+function devicesSheet_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = ss.getSheetByName(DEVICES_SHEET);
+  if (!sh) {
+    sh = ss.insertSheet(DEVICES_SHEET);
+    sh.getRange(1, 1, 1, DEVICE_HEADERS.length).setValues([DEVICE_HEADERS]).setFontWeight('bold').setBackground('#F1DCDC');
+    sh.setFrozenRows(1);
+    sh.getRange(2, 1, sh.getMaxRows() - 1, DEVICE_HEADERS.length).setNumberFormat('@');
+  }
+  return sh;
+}
+function devCols_(sh) {
+  const header = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0];
+  const c = {};
+  header.forEach((h, i) => { c[String(h).trim()] = i + 1; });
+  if (!c['Endpoint'] || !c['Subscription']) fail_('not_configured');
+  return c;
+}
+function findDevice_(sh, c, endpoint) {
+  if (sh.getLastRow() < 2) return 0;
+  const vals = sh.getRange(2, c['Endpoint'], sh.getLastRow() - 1, 1).getValues();
+  for (let i = 0; i < vals.length; i++) if (String(vals[i][0]) === endpoint) return i + 2;
+  return 0;
+}
+function niceDate_(iso) {
+  const p = String(iso).split('-').map(Number);
+  // 04:00 UTC is noon in Manila, so the day can't shift whatever the script's own time zone is
+  return Utilities.formatDate(new Date(Date.UTC(p[0], p[1] - 1, p[2], 4)), TZ, 'EEE, MMM d');
+}
+function niceTime_(t) {
+  const m = String(t).match(/^(\d{1,2}):(\d{2})/);
+  if (!m) return String(t);
+  const h = Number(m[1]);
+  return ((h + 11) % 12 + 1) + ':' + m[2] + ' ' + (h >= 12 ? 'PM' : 'AM');
 }
 
 /* ---------------- Admin: sign in ---------------- */

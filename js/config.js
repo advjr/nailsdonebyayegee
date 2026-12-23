@@ -131,6 +131,10 @@ window.BOOKING_CONFIG = {
      Leave empty to keep bookings in the browser only (testing). */
   bookingEndpoint: "https://script.google.com/macros/s/AKfycbxJMzQzpQnRx6ZFBgEvHyOrlxgPNDX7nGM4Wk1_029_5qzhTvAVl7SzeeBkStOC0hNQ/exec",
 
+  /* Public key for booking notifications on Ayegee's devices. Public by design;
+     the private half is only in Vercel's environment variables. */
+  pushPublicKey: "BITy6tiivrijumzRm3B6wNuzLAKMdGIwWMZJpDHqDwg8R9K0OmYMphoQg_bQe5gObwPhyzQp8DnmtEcIK0L1Xt4",
+
   /* ---------- Contact (top bar, footer and after booking) ---------- */
   contact: {
     facebook: "https://www.facebook.com/profile.php?id=61595328487731",

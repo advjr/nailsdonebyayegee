@@ -1,0 +1,8 @@
+{
+  "name": "nailsdonebyayegee",
+  "private": true,
+  "description": "Static booking site and /admin dashboard. The only server code is api/push.js (booking notifications).",
+  "dependencies": {
+    "web-push": "^4.0.0"
+  }
+}

@@ -1,0 +1,4 @@
+node_modules/
+.vercel/
+# Private keys for booking notifications: never commit
+.env*.local

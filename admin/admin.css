@@ -136,7 +136,11 @@ h1, h2, h3 {
 .brand { display: flex; align-items: center; gap: 10px; color: inherit; text-decoration: none; min-width: 0; }
 .brand img { border-radius: 50%; }
 .brand-name { font-family: var(--serif); font-size: 1.25rem; font-weight: 600; white-space: nowrap; }
-.topbar-actions { display: flex; align-items: center; gap: 8px; }
+.topbar-actions { display: flex; align-items: center; gap: 8px; flex: none; }
+.brand-name { overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 429px) {
+  .brand-name { display: none; }   /* phones: the logo alone leaves room for the action buttons */
+}
 
 .tabs {
   display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
@@ -337,6 +341,89 @@ h1, h2, h3 {
   .skeleton { animation: shimmer 1.4s linear infinite; }
   .toast { animation: toastIn .3s var(--ease); }
 }
+/* ---------- Install app ---------- */
+.install-btn { gap: 6px; padding: 8px 16px; }
+@media (max-width: 519px) {
+  .install-btn { width: 44px; min-height: 44px; padding: 0; border-radius: 50%; }
+  .install-btn span { display: none; }
+}
+.install-link {
+  align-self: center; margin-top: 16px;
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 18px;
+  border: 1px solid var(--blush-2); border-radius: 999px; background: rgba(255, 255, 255, .6); cursor: pointer;
+  font-size: 1rem; font-weight: 500; color: var(--rose-deep);
+  transition: border-color .2s var(--ease), background-color .2s var(--ease), color .2s var(--ease);
+}
+.install-link:hover { border-color: var(--rose-deep); background: var(--paper); color: var(--ink); }
+
+.install-sheet {
+  width: calc(100% - 32px); max-width: 460px; max-height: calc(100svh - 32px); overflow: auto;
+  border: 0; border-radius: 16px; padding: 32px 28px 28px;
+  background: var(--bg); color: var(--ink);
+  box-shadow: 0 40px 80px -30px rgba(40, 20, 25, .55);
+}
+.install-sheet::backdrop { background: rgba(35, 27, 28, .5); }
+.install-icon { width: 64px; height: 64px; border-radius: 16px; margin-bottom: 16px; box-shadow: 0 10px 24px -14px rgba(80, 40, 45, .6); }
+.install-sheet h2 { font-size: 1.75rem; margin-top: 8px; }
+.install-why { color: var(--muted); margin-top: 12px; }
+.install-steps { list-style: none; counter-reset: s; margin: 20px 0 0; padding: 0; display: grid; gap: 12px; }
+.install-steps li {
+  counter-increment: s; position: relative; padding: 12px 14px 12px 52px;
+  border: 1px solid var(--line); border-radius: 10px; background: var(--paper); line-height: 1.5;
+}
+.install-steps li::before {
+  content: counter(s); position: absolute; left: 12px; top: 10px;
+  width: 28px; height: 28px; border-radius: 50%; background: var(--blush); color: var(--rose-deep);
+  display: grid; place-items: center; font-family: var(--serif); font-size: 1.125rem; font-weight: 600;
+}
+.install-steps .glyph {
+  display: inline-grid; place-items: center; vertical-align: -4px; width: 24px; height: 24px; margin: 0 2px;
+  border: 1px solid var(--line); border-radius: 6px; background: var(--bg);
+}
+.install-note { margin-top: 14px; font-size: .9375rem; color: var(--muted); line-height: 1.5; }
+.install-sheet .btn { width: 100%; margin-top: 24px; }
+
+/* ---------- Booking alerts ---------- */
+.alerts-btn { position: relative; }
+.alerts-dot {
+  position: absolute; top: 9px; right: 10px; width: 9px; height: 9px; border-radius: 50%;
+  border: 2px solid var(--paper); background: var(--faint, #C9BDBD); display: none;
+}
+.alerts-btn[data-state="on"] { color: var(--rose-deep); border-color: var(--blush-2); }
+.alerts-btn[data-state="on"] .alerts-dot { display: block; background: #4C8F63; }
+.alerts-btn[data-state="blocked"] .alerts-dot { display: block; background: var(--bad); }
+
+.alerts-banner {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px;
+  margin-bottom: 20px; padding: 16px 18px;
+  border: 1px solid var(--blush-2); border-radius: 14px;
+  background: linear-gradient(120deg, #FBEDEC, #FFF8F5);
+}
+.alerts-banner-icon {
+  flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%;
+  background: var(--paper); color: var(--rose-deep); box-shadow: 0 8px 18px -12px rgba(80, 40, 45, .6);
+}
+.alerts-banner-text { flex: 1 1 200px; min-width: 0; line-height: 1.5; }
+.alerts-banner-text strong { display: block; font-family: var(--serif); font-size: 1.25rem; font-weight: 600; line-height: 1.3; }
+.alerts-banner-text span { font-size: .9375rem; color: var(--ink-2); }
+.alerts-banner-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.btn-text {
+  min-height: 40px; padding: 8px 12px; border: 0; background: none; cursor: pointer;
+  font-size: .9375rem; font-weight: 500; color: var(--muted); border-radius: var(--r);
+  transition: color .2s var(--ease), background-color .2s var(--ease);
+}
+.btn-text:hover { color: var(--ink); background: rgba(255, 255, 255, .7); }
+
+.alerts-hero {
+  display: grid; place-items: center; width: 64px; height: 64px; border-radius: 18px; margin-bottom: 16px;
+  background: var(--blush); color: var(--rose-deep);
+}
+.alerts-sheet[data-state="on"] .alerts-hero { background: var(--ok-bg); color: var(--ok); }
+.alerts-sheet[data-state="blocked"] .alerts-hero { background: var(--bad-bg); color: var(--bad); }
+.alerts-actions { display: grid; gap: 10px; margin-top: 24px; }
+.alerts-actions .btn { width: 100%; margin: 0; }
+.alerts-sheet > .btn-ghost { width: 100%; margin-top: 10px; }
+
 /* Background refreshes and single-card updates: no entrance animation */
 .calm .bk, .calm .empty, .calm .group-date, .bk.no-anim { animation: none !important; }
 .bk.is-saving .pill::after { content: " \00B7  saving"; }
